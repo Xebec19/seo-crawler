@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Report - https://example.com</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header .url {
+            font-size: 1.2em;
+            opacity: 0.9;
+            word-break: break-all;
+        }
+
+        header .date {
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .score-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-card .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .score-card .label {
+            color: #666;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .score-excellent { color: #10b981; }
+        .score-good { color: #3b82f6; }
+        .score-fair { color: #f59e0b; }
+        .score-poor { color: #ef4444; }
+
+        .section {
+            padding: 40px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section h2 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-score {
+            background: #f3f4f6;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.6em;
+            font-weight: normal;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-item .stat-label {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .issues {
+            margin-top: 20px;
+        }
+
+        .issue {
+            background: white;
+            border-left: 4px solid #d1d5db;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .issue.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .issue.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .issue.info {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .issue-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .issue-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .issue-badge.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .issue-badge.warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .issue-badge.info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .issue-message {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .issue-suggestion {
+            color: #6b7280;
+            font-size: 0.95em;
+            margin-top: 5px;
+            padding-left: 10px;
+            border-left: 2px solid #e5e7eb;
+        }
+
+        .no-issues {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .list-items {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .list-items ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .list-items li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            word-break: break-all;
+        }
+
+        .list-items li:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            padding: 30px;
+            text-align: center;
+            color: #6b7280;
+            background: #f9fafb;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .score-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SEO Analysis Report</h1>
+            <div class="url">https://example.com</div>
+            <div class="date">Analyzed on May 12, 2026 at 6:15 PM</div>
+        </header>
+
+        <div class="score-summary">
+            <div class="score-card">
+                <div class="label">Overall Score</div>
+                <div class="score score-excellent">
+                    92/100
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Meta & On-Page</div>
+                <div class="score score-good">
+                    20/25
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Images & Media</div>
+                <div class="score score-excellent">
+                    25/25
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Links</div>
+                <div class="score score-excellent">
+                    24/25
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Performance</div>
+                <div class="score score-excellent">
+                    23/25
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="section">
+            <h2>
+                Meta Tags & On-Page SEO
+                <span class="section-score">20/25</span>
+            </h2>
+
+            <div class="stats">
+                
+                <div class="stat-item">
+                    <div class="stat-label">Title</div>
+                    <div class="stat-value" style="font-size: 1em; word-break: break-word;">Example Domain</div>
+                    <div class="stat-label" style="margin-top: 5px;">Length: 14 characters</div>
+                </div>
+                
+
+                
+
+                <div class="stat-item">
+                    <div class="stat-label">H1 Headings</div>
+                    <div class="stat-value">1</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Total Headings</div>
+                    <div class="stat-value">1</div>
+                </div>
+
+                
+
+                
+                <div class="stat-item">
+                    <div class="stat-label">Language</div>
+                    <div class="stat-value" style="font-size: 1em;">en</div>
+                </div>
+                
+            </div>
+
+            
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                
+                <div class="issue warning">
+                    <div class="issue-header">
+                        <span class="issue-badge warning">warning</span>
+                        <span class="issue-message">Title is too short (less than 30 characters)</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Expand your title to include more descriptive keywords</div>
+                    
+                </div>
+                
+                <div class="issue error">
+                    <div class="issue-header">
+                        <span class="issue-badge error">error</span>
+                        <span class="issue-message">Meta description is missing</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Add a compelling meta description (120-160 characters)</div>
+                    
+                </div>
+                
+                <div class="issue warning">
+                    <div class="issue-header">
+                        <span class="issue-badge warning">warning</span>
+                        <span class="issue-message">Charset declaration not found</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Review and fix this issue</div>
+                    
+                </div>
+                
+                <div class="issue info">
+                    <div class="issue-header">
+                        <span class="issue-badge info">info</span>
+                        <span class="issue-message">Canonical URL not specified</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Review and fix this issue</div>
+                    
+                </div>
+                
+                <div class="issue info">
+                    <div class="issue-header">
+                        <span class="issue-badge info">info</span>
+                        <span class="issue-message">Open Graph title (og:title) is missing</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Review and fix this issue</div>
+                    
+                </div>
+                
+                <div class="issue info">
+                    <div class="issue-header">
+                        <span class="issue-badge info">info</span>
+                        <span class="issue-message">Open Graph description (og:description) is missing</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Review and fix this issue</div>
+                    
+                </div>
+                
+                <div class="issue info">
+                    <div class="issue-header">
+                        <span class="issue-badge info">info</span>
+                        <span class="issue-message">Open Graph image (og:image) is missing</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Review and fix this issue</div>
+                    
+                </div>
+                
+                <div class="issue info">
+                    <div class="issue-header">
+                        <span class="issue-badge info">info</span>
+                        <span class="issue-message">Twitter Card tags are missing</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Review and fix this issue</div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+
+        
+        <div class="section">
+            <h2>
+                Images & Media
+                <span class="section-score">25/25</span>
+            </h2>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Total Images</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Missing Alt Text</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Empty Alt Text</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Modern Formats</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Responsive Images</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Broken Images</div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            
+
+            
+
+            
+            <div class="no-issues">✓ No issues found in this category</div>
+            
+        </div>
+
+        
+        <div class="section">
+            <h2>
+                Links
+                <span class="section-score">24/25</span>
+            </h2>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Total Links</div>
+                    <div class="stat-value">1</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Internal Links</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">External Links</div>
+                    <div class="stat-value">1</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Broken Links</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Without Anchor Text</div>
+                    <div class="stat-value">0</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">NoFollow Links</div>
+                    <div class="stat-value">0</div>
+                </div>
+            </div>
+
+            
+
+            
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                
+                <div class="issue warning">
+                    <div class="issue-header">
+                        <span class="issue-badge warning">warning</span>
+                        <span class="issue-message">No internal links found</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Add internal links to help search engines discover and understand your site structure</div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+
+        
+        <div class="section">
+            <h2>
+                Performance & Speed
+                <span class="section-score">23/25</span>
+            </h2>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Load Time</div>
+                    <div class="stat-value">0.06s</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Page Size</div>
+                    <div class="stat-value" style="font-size: 1.2em;">528 B</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">HTTPS</div>
+                    <div class="stat-value" style="font-size: 1em;">✓ Yes</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Compression</div>
+                    <div class="stat-value" style="font-size: 1em;">✗ None</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Caching</div>
+                    <div class="stat-value" style="font-size: 1em;">✗ Disabled</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Resources</div>
+                    <div class="stat-value">1</div>
+                </div>
+            </div>
+
+            
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                
+                <div class="issue warning">
+                    <div class="issue-header">
+                        <span class="issue-badge warning">warning</span>
+                        <span class="issue-message">No text compression detected (gzip/brotli)</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Enable gzip or brotli compression on your server to reduce page size</div>
+                    
+                </div>
+                
+                <div class="issue warning">
+                    <div class="issue-header">
+                        <span class="issue-badge warning">warning</span>
+                        <span class="issue-message">No caching headers found</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Add Cache-Control headers to enable browser caching</div>
+                    
+                </div>
+                
+                <div class="issue info">
+                    <div class="issue-header">
+                        <span class="issue-badge info">info</span>
+                        <span class="issue-message">Inline CSS appears to be not minified</span>
+                    </div>
+                    
+                    <div class="issue-suggestion">💡 Minify CSS and JavaScript to reduce file size and improve load times</div>
+                    
+                </div>
+                
+            </div>
+            
+        </div>
+
+        <footer>
+            <p>Generated by SEO Crawler</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">This report analyzes technical SEO factors and provides recommendations for improvement.</p>
+        </footer>
+    </div>
+
+    <script>
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('SEO Report loaded successfully');
+        });
+    </script>
+</body>
+</html>

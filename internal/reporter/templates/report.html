@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Report - {{.URL}}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header .url {
+            font-size: 1.2em;
+            opacity: 0.9;
+            word-break: break-all;
+        }
+
+        header .date {
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .score-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-card .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .score-card .label {
+            color: #666;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 1px;
+        }
+
+        .score-excellent { color: #10b981; }
+        .score-good { color: #3b82f6; }
+        .score-fair { color: #f59e0b; }
+        .score-poor { color: #ef4444; }
+
+        .section {
+            padding: 40px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section h2 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-score {
+            background: #f3f4f6;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.6em;
+            font-weight: normal;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-item {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-item .stat-label {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-item .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .issues {
+            margin-top: 20px;
+        }
+
+        .issue {
+            background: white;
+            border-left: 4px solid #d1d5db;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+
+        .issue.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .issue.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .issue.info {
+            border-left-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .issue-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .issue-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .issue-badge.error {
+            background: #ef4444;
+            color: white;
+        }
+
+        .issue-badge.warning {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .issue-badge.info {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .issue-message {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .issue-suggestion {
+            color: #6b7280;
+            font-size: 0.95em;
+            margin-top: 5px;
+            padding-left: 10px;
+            border-left: 2px solid #e5e7eb;
+        }
+
+        .no-issues {
+            background: #f0fdf4;
+            border: 1px solid #86efac;
+            color: #166534;
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .list-items {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .list-items ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .list-items li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            word-break: break-all;
+        }
+
+        .list-items li:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            padding: 30px;
+            text-align: center;
+            color: #6b7280;
+            background: #f9fafb;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .score-summary {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SEO Analysis Report</h1>
+            <div class="url">{{.URL}}</div>
+            <div class="date">Analyzed on {{.AnalyzedAt.Format "January 2, 2006 at 3:04 PM"}}</div>
+        </header>
+
+        <div class="score-summary">
+            <div class="score-card">
+                <div class="label">Overall Score</div>
+                <div class="score {{if ge .OverallScore 90}}score-excellent{{else if ge .OverallScore 70}}score-good{{else if ge .OverallScore 50}}score-fair{{else}}score-poor{{end}}">
+                    {{.OverallScore}}/100
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Meta & On-Page</div>
+                <div class="score {{if ge .MetaAnalysis.Score 22}}score-excellent{{else if ge .MetaAnalysis.Score 18}}score-good{{else if ge .MetaAnalysis.Score 12}}score-fair{{else}}score-poor{{end}}">
+                    {{.MetaAnalysis.Score}}/25
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Images & Media</div>
+                <div class="score {{if ge .ImageAnalysis.Score 22}}score-excellent{{else if ge .ImageAnalysis.Score 18}}score-good{{else if ge .ImageAnalysis.Score 12}}score-fair{{else}}score-poor{{end}}">
+                    {{.ImageAnalysis.Score}}/25
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Links</div>
+                <div class="score {{if ge .LinkAnalysis.Score 22}}score-excellent{{else if ge .LinkAnalysis.Score 18}}score-good{{else if ge .LinkAnalysis.Score 12}}score-fair{{else}}score-poor{{end}}">
+                    {{.LinkAnalysis.Score}}/25
+                </div>
+            </div>
+            <div class="score-card">
+                <div class="label">Performance</div>
+                <div class="score {{if ge .PerformanceAnalysis.Score 22}}score-excellent{{else if ge .PerformanceAnalysis.Score 18}}score-good{{else if ge .PerformanceAnalysis.Score 12}}score-fair{{else}}score-poor{{end}}">
+                    {{.PerformanceAnalysis.Score}}/25
+                </div>
+            </div>
+        </div>
+
+        <!-- Meta Analysis -->
+        <div class="section">
+            <h2>
+                Meta Tags & On-Page SEO
+                <span class="section-score">{{.MetaAnalysis.Score}}/25</span>
+            </h2>
+
+            <div class="stats">
+                {{if .MetaAnalysis.Title.Present}}
+                <div class="stat-item">
+                    <div class="stat-label">Title</div>
+                    <div class="stat-value" style="font-size: 1em; word-break: break-word;">{{.MetaAnalysis.Title.Content}}</div>
+                    <div class="stat-label" style="margin-top: 5px;">Length: {{.MetaAnalysis.Title.Length}} characters</div>
+                </div>
+                {{end}}
+
+                {{if .MetaAnalysis.Description.Present}}
+                <div class="stat-item">
+                    <div class="stat-label">Meta Description</div>
+                    <div class="stat-value" style="font-size: 0.9em; word-break: break-word;">{{.MetaAnalysis.Description.Content}}</div>
+                    <div class="stat-label" style="margin-top: 5px;">Length: {{.MetaAnalysis.Description.Length}} characters</div>
+                </div>
+                {{end}}
+
+                <div class="stat-item">
+                    <div class="stat-label">H1 Headings</div>
+                    <div class="stat-value">{{.MetaAnalysis.Headings.H1Count}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Total Headings</div>
+                    <div class="stat-value">{{with .MetaAnalysis.Headings}}{{add .H1Count .H2Count .H3Count .H4Count .H5Count .H6Count}}{{end}}</div>
+                </div>
+
+                {{if .MetaAnalysis.Charset}}
+                <div class="stat-item">
+                    <div class="stat-label">Charset</div>
+                    <div class="stat-value" style="font-size: 1em;">{{.MetaAnalysis.Charset}}</div>
+                </div>
+                {{end}}
+
+                {{if .MetaAnalysis.Language}}
+                <div class="stat-item">
+                    <div class="stat-label">Language</div>
+                    <div class="stat-value" style="font-size: 1em;">{{.MetaAnalysis.Language}}</div>
+                </div>
+                {{end}}
+            </div>
+
+            {{if .MetaAnalysis.Issues}}
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                {{range .MetaAnalysis.Issues}}
+                <div class="issue {{.Severity}}">
+                    <div class="issue-header">
+                        <span class="issue-badge {{.Severity}}">{{.Severity}}</span>
+                        <span class="issue-message">{{.Message}}</span>
+                    </div>
+                    {{if .Suggestion}}
+                    <div class="issue-suggestion">💡 {{.Suggestion}}</div>
+                    {{end}}
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <div class="no-issues">✓ No issues found in this category</div>
+            {{end}}
+        </div>
+
+        <!-- Image Analysis -->
+        <div class="section">
+            <h2>
+                Images & Media
+                <span class="section-score">{{.ImageAnalysis.Score}}/25</span>
+            </h2>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Total Images</div>
+                    <div class="stat-value">{{.ImageAnalysis.TotalImages}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Missing Alt Text</div>
+                    <div class="stat-value">{{.ImageAnalysis.ImagesWithoutAlt}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Empty Alt Text</div>
+                    <div class="stat-value">{{.ImageAnalysis.ImagesWithEmptyAlt}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Modern Formats</div>
+                    <div class="stat-value">{{.ImageAnalysis.ModernFormatCount}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Responsive Images</div>
+                    <div class="stat-value">{{.ImageAnalysis.ResponsiveImageCount}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Broken Images</div>
+                    <div class="stat-value">{{len .ImageAnalysis.BrokenImages}}</div>
+                </div>
+            </div>
+
+            {{if .ImageAnalysis.LargeImages}}
+            <div class="list-items">
+                <h4 style="margin-bottom: 10px;">Large Images (>500KB)</h4>
+                <ul>
+                    {{range .ImageAnalysis.LargeImages}}
+                    <li>{{.}}</li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+
+            {{if .ImageAnalysis.BrokenImages}}
+            <div class="list-items">
+                <h4 style="margin-bottom: 10px;">Broken Images</h4>
+                <ul>
+                    {{range .ImageAnalysis.BrokenImages}}
+                    <li>{{.}}</li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+
+            {{if .ImageAnalysis.Issues}}
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                {{range .ImageAnalysis.Issues}}
+                <div class="issue {{.Severity}}">
+                    <div class="issue-header">
+                        <span class="issue-badge {{.Severity}}">{{.Severity}}</span>
+                        <span class="issue-message">{{.Message}}</span>
+                    </div>
+                    {{if .Suggestion}}
+                    <div class="issue-suggestion">💡 {{.Suggestion}}</div>
+                    {{end}}
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <div class="no-issues">✓ No issues found in this category</div>
+            {{end}}
+        </div>
+
+        <!-- Link Analysis -->
+        <div class="section">
+            <h2>
+                Links
+                <span class="section-score">{{.LinkAnalysis.Score}}/25</span>
+            </h2>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Total Links</div>
+                    <div class="stat-value">{{.LinkAnalysis.TotalLinks}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Internal Links</div>
+                    <div class="stat-value">{{.LinkAnalysis.InternalLinks}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">External Links</div>
+                    <div class="stat-value">{{.LinkAnalysis.ExternalLinks}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Broken Links</div>
+                    <div class="stat-value">{{len .LinkAnalysis.BrokenLinks}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Without Anchor Text</div>
+                    <div class="stat-value">{{.LinkAnalysis.LinksWithoutAnchor}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">NoFollow Links</div>
+                    <div class="stat-value">{{.LinkAnalysis.NoFollowLinks}}</div>
+                </div>
+            </div>
+
+            {{if .LinkAnalysis.BrokenLinks}}
+            <div class="list-items">
+                <h4 style="margin-bottom: 10px;">Broken Links (Sampled)</h4>
+                <ul>
+                    {{range .LinkAnalysis.BrokenLinks}}
+                    <li>{{.}}</li>
+                    {{end}}
+                </ul>
+            </div>
+            {{end}}
+
+            {{if .LinkAnalysis.Issues}}
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                {{range .LinkAnalysis.Issues}}
+                <div class="issue {{.Severity}}">
+                    <div class="issue-header">
+                        <span class="issue-badge {{.Severity}}">{{.Severity}}</span>
+                        <span class="issue-message">{{.Message}}</span>
+                    </div>
+                    {{if .Suggestion}}
+                    <div class="issue-suggestion">💡 {{.Suggestion}}</div>
+                    {{end}}
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <div class="no-issues">✓ No issues found in this category</div>
+            {{end}}
+        </div>
+
+        <!-- Performance Analysis -->
+        <div class="section">
+            <h2>
+                Performance & Speed
+                <span class="section-score">{{.PerformanceAnalysis.Score}}/25</span>
+            </h2>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">Load Time</div>
+                    <div class="stat-value">{{printf "%.2f" .PerformanceAnalysis.LoadTime}}s</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Page Size</div>
+                    <div class="stat-value" style="font-size: 1.2em;">{{formatBytes .PerformanceAnalysis.PageSize}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">HTTPS</div>
+                    <div class="stat-value" style="font-size: 1em;">{{if .PerformanceAnalysis.IsHTTPS}}✓ Yes{{else}}✗ No{{end}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Compression</div>
+                    <div class="stat-value" style="font-size: 1em;">{{if .PerformanceAnalysis.HasCompression}}✓ {{.PerformanceAnalysis.CompressionType}}{{else}}✗ None{{end}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Caching</div>
+                    <div class="stat-value" style="font-size: 1em;">{{if .PerformanceAnalysis.HasCaching}}✓ Enabled{{else}}✗ Disabled{{end}}</div>
+                </div>
+
+                <div class="stat-item">
+                    <div class="stat-label">Resources</div>
+                    <div class="stat-value">{{.PerformanceAnalysis.InlineResources}}</div>
+                </div>
+            </div>
+
+            {{if .PerformanceAnalysis.Issues}}
+            <div class="issues">
+                <h3 style="margin-bottom: 15px; color: #1f2937;">Issues Found</h3>
+                {{range .PerformanceAnalysis.Issues}}
+                <div class="issue {{.Severity}}">
+                    <div class="issue-header">
+                        <span class="issue-badge {{.Severity}}">{{.Severity}}</span>
+                        <span class="issue-message">{{.Message}}</span>
+                    </div>
+                    {{if .Suggestion}}
+                    <div class="issue-suggestion">💡 {{.Suggestion}}</div>
+                    {{end}}
+                </div>
+                {{end}}
+            </div>
+            {{else}}
+            <div class="no-issues">✓ No issues found in this category</div>
+            {{end}}
+        </div>
+
+        <footer>
+            <p>Generated by SEO Crawler</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">This report analyzes technical SEO factors and provides recommendations for improvement.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Helper function to add numbers in template
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('SEO Report loaded successfully');
+        });
+    </script>
+</body>
+</html>
