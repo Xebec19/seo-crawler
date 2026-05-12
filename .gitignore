@@ -1,1 +1,21 @@
+# build output
+bin/
+
+# generated reports
+seo-report-*.html
+
+# scripts
 scripts/
+
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# OS
+.DS_Store
+Thumbs.db
